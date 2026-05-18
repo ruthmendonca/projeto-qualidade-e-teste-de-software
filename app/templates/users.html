@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --bg: #f4f7fb;
+            --panel: #ffffff;
+            --text: #1f2937;
+            --muted: #667085;
+            --line: #d9e2ec;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #087f5b;
+            --warning: #9a6700;
+            --danger: #b42318;
+            --shadow: 0 18px 45px rgba(31, 41, 55, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at top left, rgba(37, 99, 235, 0.12), transparent 32rem),
+                linear-gradient(180deg, #f8fbff 0%, var(--bg) 100%);
+            color: var(--text);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        main {
+            width: min(1120px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 42px 0;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            gap: 24px;
+            align-items: end;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(2rem, 5vw, 4rem);
+            line-height: 1;
+            letter-spacing: 0;
+        }
+
+        .subtitle {
+            max-width: 620px;
+            margin: 12px 0 0;
+            color: var(--muted);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .summary {
+            min-width: 210px;
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.72);
+            box-shadow: 0 10px 28px rgba(31, 41, 55, 0.08);
+        }
+
+        .summary strong {
+            display: block;
+            font-size: 2rem;
+        }
+
+        .summary span {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .toolbar {
+            display: grid;
+            grid-template-columns: minmax(180px, 1fr) 180px auto;
+            gap: 12px;
+            padding: 16px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--panel);
+            box-shadow: var(--shadow);
+            margin-bottom: 22px;
+        }
+
+        input,
+        select,
+        button {
+            min-height: 44px;
+            border-radius: 8px;
+            font: inherit;
+        }
+
+        input,
+        select {
+            width: 100%;
+            border: 1px solid var(--line);
+            background: #ffffff;
+            color: var(--text);
+            padding: 0 12px;
+        }
+
+        input:focus,
+        select:focus {
+            outline: 3px solid rgba(37, 99, 235, 0.18);
+            border-color: var(--primary);
+        }
+
+        button {
+            border: 0;
+            cursor: pointer;
+            padding: 0 14px;
+            background: #eef2f7;
+            color: var(--text);
+            font-weight: 700;
+            transition: transform 0.16s ease, background 0.16s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            background: #e2e8f0;
+        }
+
+        #submit {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        #submit:hover {
+            background: var(--primary-dark);
+        }
+
+        #users {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .user-card {
+            min-height: 190px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 12px 32px rgba(31, 41, 55, 0.08);
+        }
+
+        .user-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: start;
+        }
+
+        .user-name {
+            margin: 0;
+            font-size: 1.25rem;
+            overflow-wrap: anywhere;
+        }
+
+        .points {
+            text-align: right;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .points strong {
+            display: block;
+            color: var(--text);
+            font-size: 1.35rem;
+        }
+
+        .badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            min-height: 30px;
+            padding: 0 10px;
+            border-radius: 999px;
+            background: #f1f5f9;
+            color: var(--text);
+            font-size: 0.86rem;
+            font-weight: 700;
+        }
+
+        .badge.active {
+            background: #dff7ec;
+            color: var(--success);
+        }
+
+        .badge.inactive {
+            background: #fff0e5;
+            color: var(--warning);
+        }
+
+        .badge.admin {
+            background: #e8edff;
+            color: var(--primary-dark);
+        }
+
+        .badge.level {
+            background: #fff7cc;
+            color: #7a4f00;
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        .actions button {
+            min-height: 38px;
+            padding: 0 10px;
+            font-size: 0.88rem;
+        }
+
+        .empty {
+            grid-column: 1 / -1;
+            padding: 32px;
+            border: 1px dashed var(--line);
+            border-radius: 8px;
+            color: var(--muted);
+            text-align: center;
+            background: rgba(255, 255, 255, 0.62);
+        }
+
+        @media (max-width: 720px) {
+            main {
+                width: min(100% - 24px, 1120px);
+                padding-top: 24px;
+            }
+
+            header,
+            .toolbar {
+                grid-template-columns: 1fr;
+                display: grid;
+            }
+
+            .summary {
+                min-width: 0;
+            }
+
+            .actions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <header>
+            <div>
+                <h1>Usuários</h1>
+                <p class="subtitle">
+                    Gestão de contas com papéis, status e reputação por pontos.
+                </p>
+            </div>
+            <div class="summary">
+                <strong id="total-users">0</strong>
+                <span>usuários cadastrados</span>
+            </div>
+        </header>
+
+        <section class="toolbar" aria-label="Cadastro de usuário">
+            <input type="text" id="name" placeholder="Nome do usuário">
+            <select id="role">
+                <option value="user">Usuário</option>
+                <option value="moderator">Moderador</option>
+            </select>
+            <button id="submit">Cadastrar</button>
+        </section>
+
+        <ul id="users"></ul>
+    </main>
+
+    <script>
+        function createBadge(text, extraClass = "") {
+            const badge = document.createElement("span");
+            badge.className = `badge ${extraClass}`;
+            badge.innerText = text;
+            return badge;
+        }
+
+        async function postAction(url, body) {
+            await fetch(url, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: body ? JSON.stringify(body) : null
+            });
+            loadUsers();
+        }
+
+        async function loadUsers() {
+            const response = await fetch("/users");
+            const users = await response.json();
+            const list = document.getElementById("users");
+            document.getElementById("total-users").innerText = users.length;
+            list.innerHTML = "";
+
+            if (users.length === 0) {
+                const empty = document.createElement("li");
+                empty.className = "empty";
+                empty.innerText = "Nenhum usuário cadastrado.";
+                list.appendChild(empty);
+                return;
+            }
+
+            users.forEach(user => {
+                const li = document.createElement("li");
+                li.className = "user-card";
+
+                const top = document.createElement("div");
+                top.className = "user-top";
+
+                const title = document.createElement("h2");
+                title.className = "user-name";
+                title.innerText = user.name;
+
+                const points = document.createElement("div");
+                points.className = "points";
+                points.innerHTML = `<strong>${user.points}</strong> pontos`;
+
+                top.appendChild(title);
+                top.appendChild(points);
+
+                const badges = document.createElement("div");
+                badges.className = "badges";
+                badges.appendChild(createBadge(user.role, user.role === "admin" ? "admin" : ""));
+                badges.appendChild(createBadge(user.status, user.status));
+                badges.appendChild(createBadge(user.level, "level"));
+
+                const actions = document.createElement("div");
+                actions.className = "actions";
+
+                const promoteBtn = document.createElement("button");
+                promoteBtn.innerText = "Promover";
+                promoteBtn.addEventListener("click", () => {
+                    postAction(`/users/${user.id}/promote`);
+                });
+
+                const pointsBtn = document.createElement("button");
+                pointsBtn.innerText = "+10 pontos";
+                pointsBtn.addEventListener("click", () => {
+                    postAction(`/users/${user.id}/points`, { amount: 10 });
+                });
+
+                const statusBtn = document.createElement("button");
+                statusBtn.innerText = user.status === "active" ? "Desativar" : "Reativar";
+                statusBtn.addEventListener("click", () => {
+                    const action = user.status === "active" ? "deactivate" : "reactivate";
+                    postAction(`/users/${user.id}/${action}`);
+                });
+
+                actions.appendChild(promoteBtn);
+                actions.appendChild(pointsBtn);
+                actions.appendChild(statusBtn);
+
+                li.appendChild(top);
+                li.appendChild(badges);
+                li.appendChild(actions);
+                list.appendChild(li);
+            });
+        }
+
+        document.getElementById("submit").addEventListener("click", async () => {
+            const name = document.getElementById("name").value.trim();
+            const role = document.getElementById("role").value;
+            await fetch("/users", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ name, role })
+            });
+            document.getElementById("name").value = "";
+            loadUsers();
+        });
+
+        loadUsers();
+    </script>
+</body>
+
+</html>
